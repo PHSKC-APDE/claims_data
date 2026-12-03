@@ -29,6 +29,9 @@
 #2) new value set names that correspond to the new RDA format
 #3) allow for duplicated codes, as long as value set names are different 
 
+#2026-12-3 updates JL:
+#Adding a manually-created crosswalk between GPI, sub_group_condition, and sub_group_pharmacy 
+
 
 #### Setup ####
 
@@ -44,7 +47,7 @@ origin <- "1970-01-01" # Set the origin date, which is needed for many data/time
 #keyring::key_list()
 
 #Connect to HHSAW using ODBC driver
-db_hhsaw <- apde.data::authenticate_hhsaw()
+db_hhsaw <- apde.connect::connect()
 
 
 
@@ -84,6 +87,15 @@ myteamfolder_rda_value_set_existing$get_item("rda_value_sets_metadata.xlsx")$dow
 sub_group_pharmacy <- read_xlsx(
   file = temp_rda_vs_metadata,
   sheet = "sub_group_pharmacy",
+  colNames = TRUE,
+  detectDates = TRUE)
+
+## Load the GPI - sub_group_pharmacy - sub_group_condition crosswalk for step 8 
+temp_gpi <- tempfile(fileext = ".xlsx") #Create temp file to hold contents of SP file
+myteamfolder_rda_value_set_existing$get_item("rda_value_sets_metadata.xlsx")$download(dest = temp_gpi)
+gpi_crosswalk <- read_xlsx(
+  file = temp_gpi,
+  sheet = "gpi_subgroup",
   colNames = TRUE,
   detectDates = TRUE)
 
@@ -1234,7 +1246,7 @@ rda_value_sets_new <- rda_value_sets_new %>%
 count(filter(rda_value_sets_new, code_set %in% c("ICD9CM", "ICD10CM") & is.na(sub_group_condition)) %>%
         select(code_set, code, desc, sub_group_condition))
 
-#If there are rows missing, then run the code and manually add them in to the code above that categorizes sub_group_condition: 
+#If there are rows missing, then run the below code chunk and manually add them in to the code above that categorizes sub_group_condition: 
 #Identify missing and fill in blanks
 blanks <- rda_value_sets_new %>%
   filter(code_set %in% c("ICD9CM", "ICD10CM") & is.na(sub_group_condition)) %>%
@@ -1364,10 +1376,9 @@ rda_value_sets_new_rx <- rda_value_sets_new_rx %>%
          str_detect(desc, "METHYLIN") | str_detect(desc, "MYDAYIS") | str_detect(desc, "NUVIGIL") |
          str_detect(desc, "ONYDA") | str_detect(desc, "PROCENTRA") | str_detect(desc, "PROVIGIL") |
          str_detect(desc, "QELBREE") | str_detect(desc, "QUILLICHEW") | str_detect(desc, "QUILLIVANT") |
-         str_detect(desc, "RELEXXII")) ~ "pharm_adhd",
+         str_detect(desc, "RELEXXII") | str_detect(desc, "MODAFINIL")) ~ "pharm_adhd",
     data_source_type == "pharmacy" & code_set == "NDC" & is.na(sub_group_pharmacy) & 
       (str_detect(desc, "LITHIUM") | str_detect(desc, "LITHOBID")) ~ "pharm_antimania",
-    data_source_type == "pharmacy" & code_set == "NDC" & is.na(sub_group_pharmacy) & str_detect(desc, "MODAFINIL") ~ "pharm_armodafinil",
     data_source_type == "pharmacy" & code_set == "NDC" & is.na(sub_group_pharmacy) & str_detect(desc, "FLUOCINONIDE") ~ "pharm_antiinflammatory",
     data_source_type == "pharmacy" & code_set == "NDC" & is.na(sub_group_pharmacy) & str_detect(desc, "PRAMIPEXOLE") ~ "pharm_parkinsons",
     
@@ -1404,7 +1415,26 @@ rda_value_sets_new_rx <- rda_value_sets_new_rx %>%
 rda_value_sets_new_rx %>% filter(data_source_type == "pharmacy" & is.na(sub_group_condition) & code_set == "NDC") %>% count()
 
 
-#### Step 5b: Add in 66 ICD-10-CM codes that were identified through NO HARMS ####
+#### Step 5b: Populate the sub-group variables for GPI codes ####
+
+# Join the manually created GPI crosswalk 
+rda_value_sets_new_gpi <- left_join(rda_value_sets_new_rx, gpi_crosswalk, by = 'code') %>% 
+  mutate(sub_group_condition = ifelse(is.na(sub_group_condition.x), sub_group_condition.y, 
+                                      sub_group_condition.x),
+         sub_group_pharmacy = ifelse(is.na(sub_group_pharmacy.x), sub_group_pharmacy.y,
+                                     sub_group_pharmacy.x)) %>% 
+  select(-c(sub_group_pharmacy.x, sub_group_pharmacy.y, sub_group_condition.x, 
+            sub_group_condition.y))
+
+# Verify that all GPIs have been assigned a sub_group_condition and sub_group_pharmacy
+rda_value_sets_new_gpi %>% 
+  filter(code_set == "GPI" & (is.na(sub_group_condition) | is.na(sub_group_pharmacy))) %>% 
+  count()
+
+
+#### Step 5c: Add in 66 ICD-10-CM codes that were identified through NO HARMS ####
+
+# Create table with the missing codes  
 extra_idc <- data.frame(value_set_group = "mh",
                         value_set_name = "apde-added-diagnosis",
                         data_source_type = "diagnosis",
@@ -1464,7 +1494,7 @@ extracodes_final <- extracodes %>%
                                          TRUE ~ sub_group_condition))
 
 # Bind all the data tables 
-rda_value_sets_updated <- bind_rows(extracodes_final, rda_value_sets_new_rx, extra_idc_final) %>% 
+rda_value_sets_updated <- bind_rows(extracodes_final, rda_value_sets_new_gpi, extra_idc_final) %>% 
   distinct(across(-desc), .keep_all = TRUE)
 
 #Confirm that no ICD-CM codes per value_set_name have more than 1 row
