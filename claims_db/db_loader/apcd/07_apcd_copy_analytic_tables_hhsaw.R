@@ -16,10 +16,17 @@ pacman::p_load(tidyverse, odbc, configr, glue, keyring, svDialogs, R.utils, apde
 
 #### STEP 1: CREATE CONNECTIONS ####
 
-##Establish connection to HHSAW prod
-interactive_auth <- FALSE
-prod <- TRUE
-db_claims <- apde.etl::create_db_connection("hhsaw", interactive = interactive_auth, prod = prod)
+# Connect to other databases and servers
+options(apde.connect.odbc_driver = 'ODBC Driver 17 for SQL Server')
+dw_inthealth <- apde.connect::connect(database = 'inthealth_edw')
+db_claims <- apde.connect::connect(database = 'hhsaw', prod = TRUE)
+
+# Validate an existing connection (returns it unchanged if correct)
+db_claims  <- apde.connect::connect(database = 'hhsaw', con = db_claims )
+keyring::key_list() #Confirm you have a key set for hhsaw and inthealth_edw_prod on this machine
+
+#key_set("HHSAW_prod", username = "shernandez@kingcounty.gov") #Only run this each time password is changed
+
 
 
 #### STEP 2: COPY DATA FOR ALL TABLES ####
