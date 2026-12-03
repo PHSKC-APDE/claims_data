@@ -28,7 +28,7 @@ load_ref.kc_provider_master_f <- function() {
     case when len(zip_physical) = 5 then zip_physical else null end as geo_zip_practice,
     case when primary_taxonomy in ('-1','-2') or len(primary_taxonomy) != 10 then null else primary_taxonomy end as primary_taxonomy, 
     --case when secondary_taxonomy in ('-1','-2') or len(secondary_taxonomy) != 10 then null else secondary_taxonomy end as secondary_taxonomy, 
-    NULL as secondary_taxonomy,
+    CAST(NULL AS VARCHAR(255)) as secondary_taxonomy,
     1 as apcd_provider_master_flag
     into #provider_master
     from stg_claims.apcd_provider_master;
