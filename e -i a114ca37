@@ -1,0 +1,145 @@
+[33m288ea140[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Update load_ref.provider_nppes_apde_load.R
+[33ma114ca37[m adding in sub_group values for gpi
+[33m5d0a0f9d[m updated connection
+[33m24c9cda7[m corrected secondary taxonomy dummy column so that it is compatible with a derived column downstream
+[33mc76b3d35[m updated connections
+[33me6a74436[m updated denied and orphan flag columns
+[33mdf8be9c6[m updated note placement
+[33m39537411[m Secondary_taxonomy no longer included in apcd_provider_master
+[33m1710c989[m updated orphan and denied claims flag
+[33mb080c9bd[m updated denied and orphan flags
+[33m3d398424[m updated alias references
+[33m8c930402[m updated denied and orphan flags
+[33m95dc8bbf[m updated orphan and denied claim column
+[33m01969c85[m Merge branch 'main' of https://github.com/PHSKC-APDE/claims_data
+[33m4c7695ba[m updated the denied and orphan flag names
+[33m7b3dd2fb[m updated connection
+[33mf0c61a42[m Merge branch 'main' of https://github.com/PHSKC-APDE/claims_data
+[33m405bce05[m added reference table code
+[33m9fafd48d[m added inspect data line
+[33m5db11046[m tailored to claim header table
+[33mb23b60f8[m removed unnecessary code
+[33m39decdff[m trouble shooting update
+[33mada95195[m updated yaml with added and removed columns
+[33m69189d5e[m added missing column
+[33m798e5b07[m Merge branch 'main' of https://github.com/PHSKC-APDE/claims_data
+[33mad6141e3[m fix missing r in library call
+[33m5a20c70e[m Merge branch 'main' of https://github.com/PHSKC-APDE/claims_data
+[33m7453b0d1[m created a troubleshooting script
+[33md23c789a[m moving vivitrol from bupe to naltrexone
+[33m9b8f94f0[m Merge pull request #228 from PHSKC-APDE/jl
+[33m8df67f7d[m finishing 2026 updates
+[33m7dae5326[m 2026 updates part 1
+[33m01389e61[m Merge branch 'main' of https://github.com/PHSKC-APDE/claims_data
+[33mdfe67d61[m fixes issue if there are no non-cisgendered entries in final
+[33me6af99ae[m removed the secondary_taxonomy column which was causing issues
+[33m680c77f9[m accommodating non-standard values in state_physical column
+[33mca58578e[m changed state_physical to varchar (10) to accommodate non-standard  characters (. and /)
+[33m05e5dee3[m  APDE packages instructions
+[33m24dc568c[m updated note
+[33m430450f6[m updated reference table yaml files
+[33m900cc73f[m created in error
+[33m2d7ce8cc[m updated yaml files
+[33m9da7b53e[m creating file path
+[33m15a781d1[m added keyring
+[33m92fc5d3e[m Correcting Susan's file path and adding date and date time to data functions.
+[33m98e22a02[m updated credentials
+[33m29960397[m change in batch creation
+[33m539c4428[m test file
+[33mdc693d60[m updated for new quarter
+[33m7a071e9b[m Merge branch 'main' of https://github.com/PHSKC-APDE/claims_data
+[33ma46c7975[m row count columns now BIGINT
+[33ma7366c95[m Merge branch 'main' of https://github.com/PHSKC-APDE/claims_data
+[33m01e3e040[m indexes no longer need to be dropped, index name now includes a timestamp
+[33mabb9d602[m uncomment source script loading
+[33m6ca66bc9[m Merge branch 'main' of https://github.com/PHSKC-APDE/claims_data
+[33m684e09ee[m Merge pull request #227 from PHSKC-APDE/jl
+[33m0701208f[m Merge branch 'main' into jl
+[33mdfee47b8[m 2026 updates
+[33m43408546[m Update 06_apcd_create_analytic_tables.R
+[33md65cfca5[m Revert "Update 06_apcd_create_analytic_tables.R"
+[33m63ec06f7[m Revert "Change CTEs to CTAs, including final INSERT INTO, and use UNION ALL in place of UNION"
+[33mbb8c08b9[m Revert "Fixing syntax issue"
+[33m06aa613c[m Revert "Fixing table name issue"
+[33me0edf89d[m Revert "Trying a new approach to improve performance"
+[33m8b74d92e[m Revert "Trying to add DISTINCT back"
+[33m49606a1f[m Revert "Additional minor changes to try improving performance"
+[33m955a9a62[m Revert "Mods to table distribution to attempt better run speed"
+[33mb6139d6a[m updated for 2016 and apde.etl library
+[33m76824368[m moved some code and updated for newest batch
+[33mb4f59355[m slight updates
+[33m3e8a2c25[m Mods to table distribution to attempt better run speed
+[33m67d792b0[m Additional minor changes to try improving performance
+[33meafba742[m Trying to add DISTINCT back
+[33mf14cd538[m Update 06_apcd_create_analytic_tables.R
+[33m90c80e4f[m Trying a new approach to improve performance
+[33md9f78dd2[m Fixing table name issue
+[33m7d068aad[m Fixing syntax issue
+[33mca106ad1[m Changing script number in file name
+[33mbf7f5292[m Removing old code
+[33m7a3b6833[m Changing GZIP in comments to PARQUET
+[33m54be587d[m Commenting out test code line
+[33m84736070[m Change CTEs to CTAs, including final INSERT INTO, and use UNION ALL in place of UNION
+[33m24f2b872[m Updating code to use combined ref table to exclude members with no WA residency OR claims data but no elig data
+[33m546e2ebc[m Renaming comment
+[33m40fde797[m Deleting files for tables no longer used
+[33m2b4fd855[m Adding insert into code
+[33mfb673c5f[m Addressing issue with EXCEPT clause
+[33m4d8cc10a[m Renumber tables
+[33madb2483d[m Syntax error
+[33m983dbbb1[m Fixing function name
+[33mdeee6342[m Merging non WA resident and claims but no elig data ref tables
+[33m834f5e0e[m Adding 2025 PLR table
+[33mfc35f248[m Adding .con for glue_sql statement
+[33mdc6b801e[m Improving example, and addressing glue_sql update
+[33m2c1daa1d[m Adding use of apde.etl package
+[33me3662e8f[m Adding claim_bh table
+[33m96e4f5c1[m External table updates
+[33m2c5353ce[m Adding code to load claim_bh function
+[33m37ccc263[m Merge pull request #226 from PHSKC-APDE/claim_bh_dev
+[33m12108613[m Modify to support use of function with WA-APCD data
+[33m30c4395d[m Adding claim_bh table
+[33m822c6c50[m Updating claim_header QA function
+[33mb7e237bf[m Update 07_apcd_create_analytic_tables.R
+[33m81be1f44[m Adding code to exclude non WA residents and members with claims but no elig data
+[33ma8a76be4[m More fixes for charge_amt column
+[33mcbd77843[m Addressing charge_amt (missing for now) and line-level service flags
+[33m5938cbdd[m Update 07_apcd_create_analytic_tables.R
+[33m0c66a318[m Adding code to create copies of needed ref tables with REPLICATE distribution
+[33mb0ddf6ce[m Enclave -> KC ETL mods
+[33maae8ff22[m Updating parameter names for copy ref table code
+[33m895f63bb[m Code update to align with column name change per Onpoint
+[33m6c791b6b[m Fixing typo in QA code
+[33mc9b34290[m Adding missing last_run col
+[33m392123fb[m Setting hash distribution for medical claim line tables to medical claim line ID
+[33m79c0905c[m Synapse can't use CROSS APPLY values, need to use union alll
+[33md810b81a[m Changing medical_claim hash distribution to medical_claim_header_id
+[33mfb291fdf[m Updating QA for apcd_provider
+[33me1601755[m Update load_stage.apcd_claim_procedure.R
+[33m4cd1f4a8[m Enclave -> KC ETL mods
+[33me4406a56[m Removing test comments
+[33m0c4d9285[m Fixing table name
+[33md832c2fa[m Adding hash column for apcd_claim_procedure
+[33mb3652443[m Enclave -> KC ETL mods
+[33m960a43de[m Fix - service dates should come from header table, not medical_claim
+[33me9c2dc97[m Temp table name typo
+[33mc243869a[m Column name fix
+[33m6c8968d9[m SQL typo
+[33maea63d5b[m Enclave -> KC ETL mods
+[33m03d9af0f[m Adding icdcm_hash column
+[33me13f5317[m Adding hash distribution to apcd_claim_icdcm_header
+[33mf9b3b851[m Set hash distribution for claim_line
+[33mcdbb842f[m Enclave -> KC ETL mods
+[33mbbedf8da[m glue_sql issue fixed
+[33m74045a30[m Update 07_apcd_create_analytic_tables.R
+[33m26478e2e[m Update 07_apcd_create_analytic_tables.R
+[33m541bb31d[m Fixing glue_sql typo again
+[33m6160b304[m Adding 2025 PLR table
+[33m9b11c635[m Fixing glue_sql issue
+[33m77f82ca0[m Adding 2025 PLR table
+[33m66a92d06[m Create load_stage.apcd_elig_plr_2025.yaml
+[33mfa959975[m Enclave -> KC ETL mods
+[33m15bde8ad[m Typo fix
+[33m73babb50[m Updating QA functions to account for member exclusion code
+[33m81c1f300[m Enclave -> KC ETL mods
+[33m6aa8bf82[m Updating QA to account 

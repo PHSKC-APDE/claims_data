@@ -191,7 +191,7 @@ dbWriteTable(conn = conn, name = tbl_name, value = as.data.frame(nppes_address),
 #change connection to analytic workspace
 conn <- dbConnect(odbc(), "hhsaw_dev", uid = "eli.kern@kingcounty.gov") #will prompt for password in popup window
 
-Waf11fle#bring WA providers address data into R
+#bring WA providers address data into R
 nppes_address_clean <- dbGetQuery(conn = conn, 
 "select *,
   getdate() as timestamp
