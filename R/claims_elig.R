@@ -684,7 +684,7 @@ claims_elig <- function(conn,
          cov_min_sql <- DBI::SQL(''))
   
   ifelse(!is.null(covgap_max),
-         covgap_max_sql <- glue::glue_sql(" AND c.covgap_max >= {covgap_max} ", .con = conn),
+         covgap_max_sql <- glue::glue_sql(" AND c.covgap_max <= {covgap_max} ", .con = conn),
          covgap_max_sql <- DBI::SQL(''))
   
   ### Set up the denominator to be used in timevar percents
