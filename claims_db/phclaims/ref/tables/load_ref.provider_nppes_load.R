@@ -1,25 +1,26 @@
-##Code to create and load data to ref.provider_nppes_load
+##Code to create and load data to claims.tmp_provider_nppes_load
 ##Lookup table for provider NPIs and other information
 ##Reference: https://download.cms.gov/nppes/NPI_Files.html
 ##Eli Kern (PHSKC-APDE)
 ##2020-09
+##Updated 12/30/2026 JL
 
 
 #### Set up global parameter and call in libraries ####
 options(max.print = 350, tibble.print_max = 50, warning.length = 8170, scipen = 999)
 library(pacman)
-pacman::p_load(tidyverse, lubridate, odbc, RCurl, configr, glue, data.table)
+pacman::p_load(tidyverse, lubridate, odbc, RCurl, configr, glue, data.table, dplyr)
 
 ##### Connect to SQL Servers #####
-conn <- dbConnect(odbc(), "PHClaims51")
+conn <- apde.connect::connect()
 
 
 #### Get YAML config file #####
-config_url = "https://raw.githubusercontent.com/PHSKC-APDE/claims_data/main/claims_db/phclaims/ref/tables/load_ref.provider_nppes_load.yaml"
+config_url = "https://raw.githubusercontent.com/PHSKC-APDE/claims_data/refs/heads/main/claims_db/phclaims/ref/tables/load_ref.provider_nppes_load.yaml"
 table_config <- yaml::yaml.load_file(config_url)
-file_path <- table_config$overall[["file_path"]][[1]]
-schema <- table_config[["schema"]][[1]]
-to_table <- table_config[["table"]][[1]]
+file_path <- table_config$hhsaw[["file_path"]][[1]]
+schema <- table_config$hhsaw[["to_schema"]][[1]]
+to_table <- table_config$hhsaw[["to_table"]][[1]]
 vars <- table_config$vars
 col_names_sql <- names(unlist(vars, recursive = TRUE, use.names = TRUE))
 
@@ -38,7 +39,7 @@ DBI::dbCreateTable(conn, tbl_name, fields = table_config$vars)
 
 #### Import and clean data ####
 #data <- read_csv(file_path, n_max = 10000, col_types = cols(.default = "c"), trim_ws = T)
-data <- read_csv(file_path, col_types = cols(.default = "c"), trim_ws = T)
+data <- fread(file_path)
 
 #Remove commas
 data <- data %>% mutate_all(~gsub(",","",.))
@@ -58,7 +59,7 @@ dbWriteTable(conn, name = tbl_name, value = as.data.frame(data), append = T)
 
 #### QA by comparing row counts
 row_count_sql <- dbGetQuery(conn = conn, 
-                            "SELECT count(*) FROM [PHClaims].[ref].[provider_nppes_load]")[[1]]
+                            "SELECT count(*) FROM claims.tmp_provider_nppes_load")[[1]]
 
 if(row_count_raw == row_count_sql){
   print("QA passed, row counts match")

@@ -7,6 +7,7 @@
 ##Updates:
 
 #1/3/2021 - added geo_hash_raw to ref.provider_nppes_apde_load
+#12/30/2026 JL - removed geocoding section and updated table name
 
 #### Set up global parameter and call in libraries ####
 options(max.print = 350, tibble.print_max = 50, warning.length = 8170, scipen = 999)
@@ -14,16 +15,16 @@ library(pacman)
 pacman::p_load(tidyverse, lubridate, odbc, RCurl, configr, glue, data.table)
 
 ##### Connect to SQL Servers #####
-conn <- dbConnect(odbc(), "PHClaims51")
+conn <- apde.connect::connect()
 
 
-##### STEP 1: Subset columns, rows, and add new variables #####
+##### ONLY STEP: Subset columns, rows, and add new variables #####
 #Subset national NPPES table to only providers with practice location in WA state
 #Subset columns
 #Create variables for primary and secondary taxonomy
 
 # Remove table if it exists
-tbl_name <- DBI::Id(schema = "ref", table = "provider_nppes_apde_load")
+tbl_name <- DBI::Id(schema = "ref", table = "provider_nppes_apde")
 try(dbRemoveTable(conn, tbl_name), silent = T)
 
 # Create new table, keep subset of columns, and create new variables as needed
@@ -36,22 +37,23 @@ if object_id('tempdb..#tax_long') is not null drop table #tax_long;
 select distinct npi, taxonomy, taxonomy_number
 into #tax_long
 from (
-	select cast(npi as bigint) as npi, healthcare_provider_taxonomy_code_1 as [01],
-		healthcare_provider_taxonomy_code_2 as [02],
-		healthcare_provider_taxonomy_code_3 as [03],
-		healthcare_provider_taxonomy_code_4 as [04],
-		healthcare_provider_taxonomy_code_5 as [05],
-		healthcare_provider_taxonomy_code_6 as [06],
-		healthcare_provider_taxonomy_code_7 as [07],
-		healthcare_provider_taxonomy_code_8 as [08],
-		healthcare_provider_taxonomy_code_9 as [09],
-		healthcare_provider_taxonomy_code_10 as [10],
-		healthcare_provider_taxonomy_code_11 as [11],
-		healthcare_provider_taxonomy_code_12 as [12],
-		healthcare_provider_taxonomy_code_13 as [13],
-		healthcare_provider_taxonomy_code_14 as [14],
-		healthcare_provider_taxonomy_code_15 as [15]
-	from phclaims.ref.provider_nppes_load
+	select cast(npi as bigint) as npi, 
+	  case when healthcare_provider_taxonomy_code_1 = '' then null else healthcare_provider_taxonomy_code_1 end as [01],
+		case when healthcare_provider_taxonomy_code_2 = '' then null else healthcare_provider_taxonomy_code_2 end as [02],
+		case when healthcare_provider_taxonomy_code_3 = '' then null else healthcare_provider_taxonomy_code_3 end as [03],
+		case when healthcare_provider_taxonomy_code_4 = '' then null else healthcare_provider_taxonomy_code_4 end as [04],
+		case when healthcare_provider_taxonomy_code_5 = '' then null else healthcare_provider_taxonomy_code_5 end as [05],
+		case when healthcare_provider_taxonomy_code_6 = '' then null else healthcare_provider_taxonomy_code_6 end as [06],
+		case when healthcare_provider_taxonomy_code_7 = '' then null else healthcare_provider_taxonomy_code_7 end as [07],
+		case when healthcare_provider_taxonomy_code_8 = '' then null else healthcare_provider_taxonomy_code_8 end as [08],
+		case when healthcare_provider_taxonomy_code_9 = '' then null else healthcare_provider_taxonomy_code_9 end as [09],
+		case when healthcare_provider_taxonomy_code_10 = '' then null else healthcare_provider_taxonomy_code_10 end as [10],
+		case when healthcare_provider_taxonomy_code_11 = '' then null else healthcare_provider_taxonomy_code_11 end as [11],
+		case when healthcare_provider_taxonomy_code_12 = '' then null else healthcare_provider_taxonomy_code_12 end as [12],
+		case when healthcare_provider_taxonomy_code_13 = '' then null else healthcare_provider_taxonomy_code_13 end as [13],
+		case when healthcare_provider_taxonomy_code_14 = '' then null else healthcare_provider_taxonomy_code_14 end as [14],
+		case when healthcare_provider_taxonomy_code_15 = '' then null else healthcare_provider_taxonomy_code_15 end as [15]
+	from claims.tmp_provider_nppes_load
 ) as a
 unpivot(taxonomy for taxonomy_number in ([01], [02], [03], [04], [05], [06], [07], [08], [09], [10], [11], [12], [13], [14], [15])) as taxonomy;
 
@@ -63,22 +65,23 @@ if object_id('tempdb..#tax_primary_flag_long') is not null drop table #tax_prima
 select distinct npi, primary_flag, taxonomy_number
 into #tax_primary_flag_long
 from (
-	select cast(npi as bigint) as npi, healthcare_provider_primary_taxonomy_switch_1 as [01],
-		healthcare_provider_primary_taxonomy_switch_2 as [02],
-		healthcare_provider_primary_taxonomy_switch_3 as [03],
-		healthcare_provider_primary_taxonomy_switch_4 as [04],
-		healthcare_provider_primary_taxonomy_switch_5 as [05],
-		healthcare_provider_primary_taxonomy_switch_6 as [06],
-		healthcare_provider_primary_taxonomy_switch_7 as [07],
-		healthcare_provider_primary_taxonomy_switch_8 as [08],
-		healthcare_provider_primary_taxonomy_switch_9 as [09],
-		healthcare_provider_primary_taxonomy_switch_10 as [10],
-		healthcare_provider_primary_taxonomy_switch_11 as [11],
-		healthcare_provider_primary_taxonomy_switch_12 as [12],
-		healthcare_provider_primary_taxonomy_switch_13 as [13],
-		healthcare_provider_primary_taxonomy_switch_14 as [14],
-		healthcare_provider_primary_taxonomy_switch_15 as [15]
-	from phclaims.ref.provider_nppes_load
+	select cast(npi as bigint) as npi, 
+	  case when healthcare_provider_primary_taxonomy_switch_1 = '' then null else healthcare_provider_primary_taxonomy_switch_1 end as [01],
+		case when healthcare_provider_primary_taxonomy_switch_2 = '' then null else healthcare_provider_primary_taxonomy_switch_2 end as [02],
+		case when healthcare_provider_primary_taxonomy_switch_3 = '' then null else healthcare_provider_primary_taxonomy_switch_3 end as [03],
+		case when healthcare_provider_primary_taxonomy_switch_4 = '' then null else healthcare_provider_primary_taxonomy_switch_4 end as [04],
+		case when healthcare_provider_primary_taxonomy_switch_5 = '' then null else healthcare_provider_primary_taxonomy_switch_5 end as [05],
+		case when healthcare_provider_primary_taxonomy_switch_6 = '' then null else healthcare_provider_primary_taxonomy_switch_6 end as [06],
+		case when healthcare_provider_primary_taxonomy_switch_7 = '' then null else healthcare_provider_primary_taxonomy_switch_7 end as [07],
+		case when healthcare_provider_primary_taxonomy_switch_8 = '' then null else healthcare_provider_primary_taxonomy_switch_8 end as [08],
+		case when healthcare_provider_primary_taxonomy_switch_9 = '' then null else healthcare_provider_primary_taxonomy_switch_9 end as [09],
+		case when healthcare_provider_primary_taxonomy_switch_10 = '' then null else healthcare_provider_primary_taxonomy_switch_10 end as [10],
+		case when healthcare_provider_primary_taxonomy_switch_11 = '' then null else healthcare_provider_primary_taxonomy_switch_11 end as [11],
+		case when healthcare_provider_primary_taxonomy_switch_12 = '' then null else healthcare_provider_primary_taxonomy_switch_12 end as [12],
+		case when healthcare_provider_primary_taxonomy_switch_13 = '' then null else healthcare_provider_primary_taxonomy_switch_13 end as [13],
+		case when healthcare_provider_primary_taxonomy_switch_14 = '' then null else healthcare_provider_primary_taxonomy_switch_14 end as [14],
+		case when healthcare_provider_primary_taxonomy_switch_15 = '' then null else healthcare_provider_primary_taxonomy_switch_15 end as [15]
+	from claims.tmp_provider_nppes_load
 ) as a
 unpivot(primary_flag for taxonomy_number in ([01], [02], [03], [04], [05], [06], [07], [08], [09], [10], [11], [12], [13], [14], [15])) as primary_flag;
 
@@ -128,80 +131,42 @@ on a.npi = c.npi;
 ---------------------------
 select cast(a.npi as bigint) as npi,
 	a.entity_type_code,
-	a.name_org,
-	a.name_last,
-	a.name_first,
-	a.name_middle,
-	a.credential,
-	a.name_org_other,
+	case when a.name_org = '' then null else a.name_org end as name_org,
+	case when a.name_last = '' then null else a.name_last end as name_last,
+	case when a.name_first = '' then null else a.name_first end as name_first,
+	case when a.name_middle = '' then null else a.name_middle end as name_middle,
+	case when a.credential = '' then null else a.credential end as credential,
+	case when a.name_org_other = '' then null else a.name_org_other end as name_org_other,
 	a.name_org_other_type_code,
-	a.address_practice_first,
-	a.address_practice_second,
-	a.address_practice_city,
-	a.address_practice_state,
+	case when a.address_practice_first = '' then null else a.address_practice_first end as address_practice_first,
+	case when a.address_practice_second = '' then null else a.address_practice_second end as address_practice_second,
+	case when a.address_practice_city = '' then null else a.address_practice_city end as address_practice_city,
+	case when a.address_practice_state = '' then null else a.address_practice_state end as address_practice_state,
 	a.address_practice_zip_code,
 	case when a.address_practice_state = 'WA' or a.address_practice_state = 'WASHINGTON' then 1 else 0 end as geo_wa,
-	CONVERT(char(64), HASHBYTES('SHA2_256',
+	/*CONVERT(char(64), HASHBYTES('SHA2_256',
 	  CAST(UPPER(CONCAT(a.address_practice_first, '|', a.address_practice_second, '|', a.address_practice_city, '|', a.address_practice_state, '|', 
-	  left(a.address_practice_zip_code, 5))) AS VARCHAR(1275))),2) AS geo_hash_raw,
+	  left(a.address_practice_zip_code, 5))) AS VARCHAR(1275))),2) AS geo_hash_raw,*/
 	cast(a.enumeration_date as date) as enumeration_date,
 	cast(a.last_update as date) as last_update,
 	case when a.entity_type_code is null and a.deactivation_date is not null then 1 else 0 end as deactivation_flag,
-	cast(a.deactivation_date as date) as deactivation_date,
-	a.gender_code,
+	case when a.deactivation_date = '' then null
+	  else cast(a.deactivation_date as date) end as deactivation_date,
+	case when a.gender_code = '' then null else a.gender_code end as gender_code,
 	b.taxonomy_1,
 	b.taxonomy_2,
 	b.taxonomy_3,
 	b.taxonomy_primary_flag,
-	a.is_sole_proprietor,
-	a.is_organization_subpart,
-	a.parent_organization_lbn,
+	case when a.is_sole_proprietor = '' then null else a.is_sole_proprietor end as is_sole_proprietor,
+	case when a.is_organization_subpart = '' then null else a.is_organization_subpart end as is_organization_subpart,
+	case when a.parent_organization_lbn = '' then null else a.parent_organization_lbn end as parent_organization_lbn,
 	getdate() as last_run
 
-into PHClaims.ref.provider_nppes_apde_load
-from PHClaims.ref.provider_nppes_load as a
+into ref.provider_nppes_apde
+from claims.tmp_provider_nppes_load as a
 left join #tax_final as b
 on cast(a.npi as bigint) = b.npi;")
 
 
-##### STEP 2: Write addresses to Informatica cleaning table #####
 
-#bring WA providers address data into R
-nppes_address <- dbGetQuery(conn = conn, 
-"select distinct address_practice_first as geo_add1_raw,
-  address_practice_second as geo_add2_raw,
-  address_practice_city as geo_city_raw,
-  address_practice_state as geo_state_raw,
-  left(address_practice_zip_code,5) as geo_zip_raw,
-  'nppes' as geo_source,
-  getdate() as timestamp
-  from phclaims.ref.provider_nppes_apde_load
-  where geo_wa = 1;")
-
-#change connection to analytic workspace
-conn <- dbConnect(odbc(), "hhsaw_dev", uid = "eli.kern@kingcounty.gov") #will prompt for password in popup window
-
-#insert addresses into hhsaw table
-tbl_name <- DBI::Id(schema = "ref", table = "informatica_address_input")
-dbWriteTable(conn = conn, name = tbl_name, value = as.data.frame(nppes_address), append = T)
-
-
-##### STEP 3: Copy cleaned addresses from Informatica and upload to PHClaims database #####
-
-#change connection to analytic workspace
-conn <- dbConnect(odbc(), "hhsaw_dev", uid = "eli.kern@kingcounty.gov") #will prompt for password in popup window
-
-#bring WA providers address data into R
-nppes_address_clean <- dbGetQuery(conn = conn, 
-"select *,
-  getdate() as timestamp
-  from hhs_analytics_workspace.ref.informatica_address_output
-  where geo_source = 'nppes';")
-
-#change connection back to PHClaims
-conn <- dbConnect(odbc(), "PHClaims51")
-
-#insert addresses into PHClaims table
-tbl_name <- DBI::Id(schema = "ref", table = "provider_nppes_address_clean")
-dbWriteTable(conn = conn, name = tbl_name, value = as.data.frame(nppes_address_clean), replace = T)
 
