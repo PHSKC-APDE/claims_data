@@ -2,6 +2,8 @@ hhsaw:
   schema: claims
   table: tmp_provider_nppes_load
   file_path: //dphcifs/APDE-CDIP/NPPES/2026 Update/npidata_pfile_20050523-20261213.csv
+  server_path: kcitazrhpasqlprp16.azds.kingcounty.gov
+  db_name: hhs_analytics_workspace
   field_term: ','
   row_term: \n
 vars:
