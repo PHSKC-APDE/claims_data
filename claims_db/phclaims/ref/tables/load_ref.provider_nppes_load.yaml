@@ -1,6 +1,6 @@
 hhsaw:
-  schema: claims
-  table: tmp_provider_nppes_load
+  to_schema: claims
+  to_table: tmp_provider_nppes_load
   file_path: //dphcifs/APDE-CDIP/NPPES/2026 Update/npidata_pfile_20050523-20261213.csv
   server_path: kcitazrhpasqlprp16.azds.kingcounty.gov
   db_name: hhs_analytics_workspace
@@ -338,4 +338,3 @@ vars:
     healthcare_provider_taxonomy_group_15: varchar(255)
     certification_date: varchar(255)
     last_run: datetime
-    
